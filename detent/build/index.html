@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build your own macro pad · Detent (concept)</title>
+<meta name="description" content="Pick the colours, the feel and the name on your macro pad, and see the price as you go. A concept project by Tanisq Pandey.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/detent/detent.css?v=1">
+<style>
+  body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  .bd { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 400px; }
+  .bd-view { position: relative; min-width: 0; }
+  .bd-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }
+  .bd-view canvas:active { cursor: grabbing; }
+  .bd-hint { position: absolute; left: 24px; bottom: 22px; pointer-events: none; }
+  .bd-sound { position: absolute; right: 24px; bottom: 14px; min-height: 40px; font-size: 13px; color: var(--soft); text-decoration: underline; text-underline-offset: 3px; }
+  .bd-side { background: var(--card); overflow-y: auto; padding: 22px 28px 0; display: flex; flex-direction: column; }
+  h1 { font-size: 30px; line-height: 1.05; letter-spacing: -.04em; font-weight: 700; }
+  fieldset { border: 0; padding: 0; margin-top: 18px; min-width: 0; }
+  legend { display: flex; width: 100%; justify-content: space-between; font-weight: 600; margin-bottom: 8px; padding: 0; } legend span { font-weight: 400; color: var(--soft); }
+  .bd-sw { display: flex; gap: 10px; }
+  .bd-sw label { position: relative; width: 40px; height: 40px; }
+  .bd-sw input, .bd-feel input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; margin: 0; }
+  .bd-sw i { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--c); border: 1px solid rgba(29, 29, 31, .16); transition: box-shadow .15s; }
+  .bd-sw input:checked + i { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--ink); }
+  .bd-sw input:focus-visible + i, .bd-feel input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 6px; }
+  .bd-feel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .bd-feel label { position: relative; } .bd-feel span { display: block; height: 100%; padding: 11px 12px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); font-weight: 600; line-height: 1.25; }
+  .bd-feel small { display: block; margin-top: 3px; font-size: 12px; font-weight: 400; color: var(--soft); } .bd-feel input:checked + span { box-shadow: inset 0 0 0 2px var(--ink); }
+  .bd-text { width: 100%; height: 48px; border: 0; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); padding: 0 14px; background: #fff; }
+  .bd-text::placeholder { color: #77797c; }
+  .bd-pay { position: sticky; bottom: 0; background: var(--card); margin: auto -28px 0; padding: 12px 28px 16px; }
+  .bd-pay::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 20px; background: linear-gradient(rgba(255,255,255,0), #fff); pointer-events: none; }
+  .bd-total { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; } .bd-total b { font-size: 28px; letter-spacing: -.03em; }
+  .bd-pay .dt-btn { width: 100%; } .bd-pay .dt-note { margin-top: 10px; text-align: center; }
+  .bd-done { display: none; } .is-done .bd-done { display: block; } .is-done .bd-order { display: none; } .bd-done p { margin-bottom: 12px; font-weight: 600; font-size: 18px; letter-spacing: -.02em; } .bd-done .dt-btn + .dt-btn { margin-top: 8px; }
+  @media (max-width: 860px) {
+    body { height: auto; overflow: visible; }
+    .bd { display: block; } .bd-view { position: sticky; top: 0; z-index: 1; height: 44svh; min-height: 280px; background: var(--paper); }
+    .bd-side { position: relative; z-index: 2; overflow: visible; padding: 24px 16px 0; border-radius: 20px 20px 0 0; } .bd-pay { margin: 24px -16px 0; padding: 14px 16px 16px; }
+    .bd-hint { left: 16px; bottom: 14px; } .bd-sound { right: 16px; bottom: 4px; }
+    .bd-feel span { padding: 10px; }
+  }
+</style>
+<script type="importmap">{ "imports": { "three": "/detent/lib/three.module.js" } }</script>
+</head>
+<body>
+<header class="dt-top"><a class="dt-logo" href="/detent/build/"><i></i>detent</a><nav><a href="/detent/build/" aria-current="page">Build</a><a href="/detent/desk/">Order desk</a><a href="https://tanisq-pandey-ops.vercel.app/case-study/build-your-own/">Case study</a></nav></header>
+<main class="bd">
+  <div class="bd-view"><canvas aria-label="3D macro pad. Drag to turn it, click the keys to press them, click the knob to turn it."></canvas><p class="bd-hint dt-note">Drag to turn. Press the keys, turn the knob.</p><button class="bd-sound" type="button" aria-pressed="true">Sound on</button></div>
+  <form class="bd-side">
+    <h1>Build your own D9</h1>
+    <fieldset><legend>Body <span data-n="body"></span></legend><div class="bd-sw" data-k="body"></div></fieldset>
+    <fieldset><legend>Keys <span data-n="keys"></span></legend><div class="bd-sw" data-k="keys"></div></fieldset>
+    <fieldset><legend>First key <span data-n="first"></span></legend><div class="bd-sw" data-k="first"></div></fieldset>
+    <fieldset><legend>Knob <span data-n="knob"></span></legend><div class="bd-sw" data-k="knob"></div></fieldset>
+    <fieldset><legend>Feel</legend><div class="bd-feel"></div></fieldset>
+    <fieldset><legend><label for="tx">Your text</label> <span>+₹300</span></legend><input class="bd-text" id="tx" maxlength="10" placeholder="Up to 10 letters" autocomplete="off" spellcheck="false"></fieldset>
+    <div class="bd-pay" aria-live="polite">
+      <div class="bd-order"><div class="bd-total"><span>Ready in 9 days</span><b data-price></b></div><button class="dt-btn" type="submit">Place a test order</button><p class="dt-note">Concept shop. You pay nothing and nothing is sent.</p></div>
+      <div class="bd-done"><p>Order <span data-id></span> is on the desk.</p><a class="dt-btn" data-go href="/detent/desk/">See it in the order desk</a><button class="dt-btn dt-btn--line" type="button" data-again>Build another</button></div>
+    </div>
+  </form>
+</main>
+<script type="module">
+import * as T from "three";
+import { RoomEnvironment } from "/detent/lib/RoomEnvironment.js";
+import { COLORS, SWITCHES, PRESETS, price, inr, add } from "/detent/lib/shop.js?v=1";
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const q = new URLSearchParams(location.search), S = { ...(PRESETS[q.get("c")] || PRESETS.bone), sw: "bump", text: "" };
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---- options ---- */
+$$(".bd-sw").forEach(b => { const k = b.dataset.k; b.innerHTML = Object.entries(COLORS).map(([id, c]) => `<label title="${c.name}"><input type="radio" name="${k}" value="${id}" aria-label="${c.name}"${S[k] === id ? " checked" : ""}><i style="--c:${c.hex}"></i></label>`).join(""); });
+$(".bd-feel").innerHTML = Object.entries(SWITCHES).map(([id, s]) => `<label><input type="radio" name="sw" value="${id}"${S.sw === id ? " checked" : ""}><span>${s.name}<small>${s.note}${s.add ? ", +₹" + s.add : ""}</small></span></label>`).join("");
+const form = $("form"), pay = $(".bd-pay");
+function show() { ["body", "keys", "first", "knob"].forEach(k => { $(`[data-n=${k}]`).textContent = COLORS[S[k]].name; }); $("[data-price]").textContent = inr(price(S)); paint(); }
+form.addEventListener("input", e => { if (e.target.id === "tx") S.text = e.target.value.toUpperCase().trim(); else S[e.target.name] = e.target.value; pay.classList.remove("is-done"); show(); if (e.target.name === "sw") press(4); });
+form.addEventListener("submit", e => { e.preventDefault(); const id = add({ ...S }); $("[data-id]").textContent = id; $("[data-go]").href = "/detent/desk/#" + id; pay.classList.add("is-done"); $("[data-go]").focus({ preventScroll: true }); keys.forEach((_, i) => setTimeout(press, i * 55, i)); });
+$("[data-again]").onclick = () => pay.classList.remove("is-done");
+
+/* ---- sound: a short noise burst per press, tuned to the chosen feel ---- */
+let ac, loud = true;
+function tick(kind) {
+  if (!loud) return; ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume();
+  const [f, d, g] = { smooth: [1500, .045, .30], bump: [2300, .05, .42], silent: [650, .05, .16], knob: [4200, .014, .22] }[kind], n = ac.sampleRate * d | 0, b = ac.createBuffer(1, n, ac.sampleRate), a = b.getChannelData(0);
+  for (let i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 5);
+  const s = ac.createBufferSource(), p = ac.createBiquadFilter(), v = ac.createGain(); s.buffer = b; p.type = "bandpass"; p.frequency.value = f * (.94 + Math.random() * .12); p.Q.value = 1.1; v.gain.value = g; s.connect(p).connect(v).connect(ac.destination); s.start();
+}
+$(".bd-sound").onclick = e => { loud = !loud; e.target.textContent = loud ? "Sound on" : "Sound off"; e.target.setAttribute("aria-pressed", loud); };
+
+/* ---- 3D ---- */
+const cv = $("canvas"), R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }), scene = new T.Scene(), cam = new T.PerspectiveCamera(28, 1, 1, 200), pad = new T.Group(), M = {}, keys = [];
+R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = .92; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+const pm = new T.PMREMGenerator(R); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .62;
+const sun = new T.DirectionalLight("#fff4e8", 2.1); sun.position.set(-9, 20, -6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 7; sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 50 }); scene.add(sun);
+const ground = new T.Mesh(new T.PlaneGeometry(200, 200), new T.ShadowMaterial({ opacity: .2 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+pad.rotation.x = -Math.PI / 2; const turn = new T.Group(); turn.add(pad); scene.add(turn);
+const mk = (n, o) => M[n] = new T.MeshPhysicalMaterial({ roughness: .5, ...o });
+mk("body", { roughness: .42 }); mk("keys", { roughness: .55 }); mk("first", { roughness: .55 }); mk("knob", { roughness: .32, metalness: .2 }); mk("dark", { color: "#161617", roughness: .75 }); mk("dot", { color: "#fff", roughness: .4 }); mk("mark", { color: "#8c877c" }); mk("glass", { color: "#050506", roughness: .1, clearcoat: 1 });
+const tex = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return [c.getContext("2d"), t]; };
+const [sx, st] = tex(660, 300), [ex, et] = tex(1024, 128);
+let level = 42, knob, spin = 0, spinTo = 0;
+function screen() { sx.fillStyle = "#050506"; sx.fillRect(0, 0, 660, 300); sx.fillStyle = "#9a9a9a"; sx.font = "600 36px 'Schibsted Grotesk', sans-serif"; sx.fillText("VOLUME", 48, 84); sx.fillStyle = "#fff"; sx.font = "700 140px 'Schibsted Grotesk', sans-serif"; sx.fillText(level, 42, 226); for (let i = 0; i < 12; i++) { sx.fillStyle = i < Math.round(level / 100 * 12) ? "#ff4f1a" : "#3a3a3a"; sx.fillRect(310 + i * 25, 222 - i * 12, 14, 14 + i * 12); } st.needsUpdate = true; }
+const lum = h => { const c = new T.Color(h); return c.r * .3 + c.g * .59 + c.b * .11; };
+function paint() {
+  M.body.color.set(COLORS[S.body].hex); M.keys.color.set(COLORS[S.keys].hex); M.first.color.set(COLORS[S.first].hex); M.knob.color.set(COLORS[S.knob].hex); M.dot.color.set(S.knob === "signal" ? "#fff" : "#ff4f1a");
+  const ink = lum(COLORS[S.body].hex) > .3 ? "#77736a" : "#c9c7c2"; M.mark.color.set(S.body === "signal" ? "#ffe3d9" : ink);
+  ex.clearRect(0, 0, 1024, 128); ex.fillStyle = "#" + M.mark.color.getHexString(); ex.font = "600 74px 'Schibsted Grotesk', sans-serif"; ex.textBaseline = "middle"; try { ex.letterSpacing = "6px"; } catch (e) {} ex.fillText(S.text, 0, 66); et.needsUpdate = true; draw();
+}
+const parts = await (await fetch("/detent/lib/pad.json")).json(), bin = await (await fetch("/detent/lib/pad.bin")).arrayBuffer();
+const use = { body: "body", base: "dark", well: "dark", screen: "glass", knob: "knob", dot: "dot", mark: "mark", key: "keys" };
+for (const p of parts) {
+  const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(new Float32Array(bin, p.p[0], p.p[1]), 3)); g.setAttribute("normal", new T.BufferAttribute(new Int8Array(bin, p.n[0], p.n[1]), 3, true)); g.setIndex(new T.BufferAttribute(new Uint32Array(bin, p.i[0], p.i[1]), 1));
+  const put = (m, x, y, z) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = p.name !== "mark" && p.name !== "well"; o.receiveShadow = true; return o; };
+  if (p.name === "key") for (let i = 0; i < 9; i++) { const o = put(i ? M.keys : M.first, -2.55 + (i % 3 - 1) * 1.98, (1 - Math.floor(i / 3)) * 1.98, p.loc[2]); o.userData = { key: i, z: p.loc[2], d: 0, v: 0 }; keys.push(o); pad.add(o); }
+  else { const o = put(M[use[p.name]], ...p.loc); if (p.name === "knob") { knob = o; pad.add(o); } else if (p.name === "dot") knob.add(o); else pad.add(o); }
+}
+const flat = (t, w, h, x, y, z, b) => { const o = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false, depthWrite: false })); o.position.set(x, y, z); pad.add(o); };
+flat(st, 3.0, 1.364, 4.05, 2.35, 1.972); flat(et, 6.4, .8, -2.35, -3.67, 1.984);
+
+let yaw = -.42, pitch = .86, yawTo = yaw, pitchTo = pitch, raf = 0, last = 0;
+function press(i) { const k = keys[i]; if (!k) return; k.userData.down = performance.now(); tick(S.sw); draw(); }
+function notch(d) { spinTo -= d * Math.PI / 15; level = Math.max(0, Math.min(100, level + d * 2)); screen(); tick("knob"); draw(); }
+function draw() { if (!raf) raf = requestAnimationFrame(frame); }
+function frame(t) {
+  raf = 0; let busy = false; const e = calm ? 1 : .16;
+  yaw += (yawTo - yaw) * e; pitch += (pitchTo - pitch) * e; if (Math.abs(yawTo - yaw) + Math.abs(pitchTo - pitch) > .0005) busy = true;
+  if (knob) { spin += (spinTo - spin) * .35; knob.rotation.z = spin; if (Math.abs(spinTo - spin) > .001) busy = true; }
+  keys.forEach(k => { const u = k.userData, on = u.down && t - u.down < 90; u.d += ((on ? .32 : 0) - u.d) * .4; k.position.z = u.z - u.d; if (on || u.d > .002) busy = true; });
+  const dist = cam.aspect > 1.15 ? 33 : 33 * 1.15 / cam.aspect; turn.rotation.y = yaw; cam.position.set(0, Math.sin(pitch) * dist, Math.cos(pitch) * dist); cam.lookAt(0, .5, 0); R.render(scene, cam); if (busy) draw();
+}
+function size() { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); draw(); }
+new ResizeObserver(size).observe(cv);
+const ray = new T.Raycaster(), at = e => { const r = cv.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam); return ray.intersectObjects([...keys, knob], false)[0]; };
+let drag = null;
+cv.addEventListener("pointerdown", e => { const h = at(e); drag = { x: e.clientX, y: e.clientY, x0: e.clientX, moved: 0, hit: h && h.object, acc: 0 }; cv.setPointerCapture(e.pointerId); if (drag.hit && drag.hit !== knob) press(drag.hit.userData.key); });
+cv.addEventListener("pointermove", e => {
+  if (!drag) { const h = at(e); cv.style.cursor = h ? "pointer" : ""; return; }
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
+  if (drag.hit === knob) { drag.acc += dx; while (Math.abs(drag.acc) > 12) { notch(Math.sign(drag.acc)); drag.acc -= Math.sign(drag.acc) * 12; } return; }
+  yawTo += dx * .008; if (e.pointerType === "mouse") pitchTo = Math.max(.35, Math.min(1.5, pitchTo + dy * .006)); draw();
+});
+cv.addEventListener("pointerup", () => { if (drag && drag.hit === knob && drag.moved < 5) notch(1); drag = null; }); cv.addEventListener("pointercancel", () => { drag = null; });
+addEventListener("keydown", e => { if (/INPUT|TEXTAREA/.test(e.target.tagName) || e.metaKey || e.ctrlKey) return; if (/^[1-9]$/.test(e.key)) press(+e.key - 1); });
+await document.fonts.ready; await document.fonts.load("700 40px 'Schibsted Grotesk'"); screen(); show(); size(); document.documentElement.dataset.ready = "1";
+window.dt = { set: (y, p) => { yaw = yawTo = y; pitch = pitchTo = p; draw(); }, press };
+</script>
+</body>
+</html>

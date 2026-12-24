@@ -1,0 +1,22 @@
+/* Detent: shared look for the build page and the order desk */
+:root { --paper: #eceded; --card: #fff; --ink: #1d1d1f; --soft: #5f6164; --line: rgba(29, 29, 31, .14); --hot: #ff4f1a; --hot-ink: #1d1d1f; }
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--paper); color: var(--ink); font: 400 15px/1.45 "Schibsted Grotesk", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.dt-top { display: flex; align-items: center; gap: 24px; height: 60px; padding: 0 24px; }
+.dt-logo { font-weight: 700; font-size: 21px; letter-spacing: -.04em; text-decoration: none; display: inline-flex; align-items: center; gap: 9px; }
+.dt-logo i { width: 20px; height: 20px; border-radius: 50%; background: var(--hot); position: relative; }
+.dt-logo i::after { content: ""; position: absolute; left: 9px; top: 3px; width: 2px; height: 6px; border-radius: 2px; background: #fff; }
+.dt-top nav { display: flex; gap: 20px; margin-left: auto; font-size: 14px; }
+.dt-top nav a { text-decoration: none; color: var(--soft); padding: 8px 0; }
+.dt-top nav a:hover, .dt-top nav a[aria-current] { color: var(--ink); }
+.dt-note { font-size: 13px; color: var(--soft); }
+.dt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 12px; background: var(--ink); color: #fff; font-weight: 600; text-decoration: none; transition: background .2s, transform .1s; }
+.dt-btn:hover { background: #000; } .dt-btn:active { transform: scale(.985); }
+.dt-btn--line { background: none; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); } .dt-btn--line:hover { background: rgba(29, 29, 31, .05); }
+@media (max-width: 600px) { .dt-top { padding: 0 16px; gap: 14px; } .dt-top nav { gap: 14px; font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

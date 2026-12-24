@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make it right (concept) · Tanisq Pandey</title>
+<meta name="description" content="Late, broken or wrong orders, each with a fair fix and a reply. A working demo with made-up cases, by Tanisq Pandey.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/tools/tools.css?v=1">
+<style>
+  .fx { flex: 1; display: grid; grid-template-columns: 300px minmax(0, 1fr) 400px; gap: 0; } .list { padding: 0 12px 24px 24px; } .case { display: grid; grid-template-columns: 52px 1fr; gap: 12px; width: 100%; padding: 9px; border-radius: 13px; align-items: center; } .case + .case { margin-top: 2px; } .case:hover { background: rgba(29,29,31,.05); } .case[aria-current=true] { background: #fff; } .case img { width: 52px; height: 52px; object-fit: cover; border-radius: 9px; } .case b { display: block; font-weight: 600; } .case small { font-size: 13px; color: var(--soft); } .case.is-done { opacity: .55; }
+  .mid { padding: 4px 28px 28px 20px; min-width: 0; } .said { background: #fff; border-radius: 18px; padding: 24px; display: grid; grid-template-columns: 150px 1fr; gap: 22px; align-items: center; } .said img { width: 150px; height: 150px; object-fit: cover; border-radius: 12px; } .said blockquote { margin: 0; font-size: 21px; letter-spacing: -.02em; line-height: 1.3; font-weight: 500; }
+  fieldset { border: 0; padding: 0; margin: 26px 0 0; min-width: 0; } legend { font-weight: 600; margin-bottom: 9px; padding: 0; } .pick { display: flex; flex-wrap: wrap; gap: 8px; } .pick label { position: relative; } .pick input { position: absolute; opacity: 0; } .pick span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 17px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; } .pick input:checked + span { background: var(--ink); color: #fff; box-shadow: none; font-weight: 600; } .pick input:focus-visible + span { outline: 2px solid var(--hot); outline-offset: 2px; }
+  .ans { background: #fff; padding: 22px 24px 26px; display: flex; flex-direction: column; gap: 20px; } .fix { background: var(--tint); border-radius: 16px; padding: 18px 20px; } .fix h2 { margin: 2px 0 8px; } .fix p:last-child { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(35,66,224,.2); display: flex; justify-content: space-between; font-weight: 600; } .ans textarea { min-height: 226px; } .ans .seg { display: flex; margin-bottom: 8px; } .ans .seg button { flex: 1; }
+  .why { padding: 0 24px 32px; max-width: 980px; } .why li { list-style: none; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 1.4fr); gap: 24px; align-items: center; padding: 16px 0; border-top: 1px solid var(--line); } .why ul { padding: 0; } .why b { font-weight: 600; } .bar { display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; } .bar i { height: 14px; border-radius: 0 4px 4px 0; background: #b9bbc0; min-width: 4px; } li:first-child .bar i { background: var(--hot); }
+  .back { display: none; min-height: 44px; font-weight: 600; } .head .seg { margin-left: auto; }
+  @media (max-width: 1240px) { .fx { grid-template-columns: 250px minmax(0, 1fr) 350px; } .said { grid-template-columns: 1fr; } .said blockquote { font-size: 19px; } }
+  @media (max-width: 860px) { .fx { display: block; } .list { padding: 0 16px 20px; } .mid, .ans { display: none; } .is-open .list, .is-open .head { display: none; } .is-open .mid, .is-open .ans { display: flex; } .is-open .mid { display: block; padding: 0 16px 24px; } .ans { padding: 22px 16px 28px; } .back { display: block; } .said { grid-template-columns: 84px 1fr; padding: 16px; gap: 14px; } .said img { width: 84px; height: 84px; } .said blockquote { font-size: 17px; } .head .seg { margin: 0; width: 100%; } .head .seg button { flex: 1; min-height: 42px; } .why { padding: 0 16px 24px; } .why li { grid-template-columns: 1fr; gap: 8px; } }
+</style>
+</head>
+<body>
+<header class="top"><b>Make it right</b><nav><a href="https://tanisq-pandey-ops.vercel.app/case-study/make-it-right/">Case study</a></nav></header>
+<div class="head"><h1></h1><div class="seg" role="tablist"><button role="tab" data-tab="fx" aria-selected="true">People</button><button role="tab" data-tab="why" aria-selected="false">What keeps going wrong</button></div></div>
+<main class="fx"><nav class="list" aria-label="People waiting"></nav><section class="mid" tabindex="-1"></section><section class="ans" aria-label="The fix"></section></main>
+<section class="why" hidden></section>
+<footer class="foot"><span>Working demo. The people, orders and rules are made up.</span><button type="button" data-reset>Start again</button></footer>
+<script type="module">
+const $ = s => document.querySelector(s), inr = n => "₹" + n.toLocaleString("en-IN"), KEY = "fix-v1";
+const WHAT = { late: "It’s late", broken: "It’s broken", wrong: "It’s the wrong one", back: "They changed their mind" }, WHO = { us: "We did", courier: "The courier", them: "The customer" }, WANT = { new: "The right thing, fast", money: "Their money back", news: "Just some news" };
+const make = () => [
+  { id: 1, who: "Ishaan", item: "D9 in Signal", price: 7400, build: 3100, days: 1, img: "d1", say: "It came today but the knob is loose and won’t click.", what: "broken", by: "courier", want: "new", part: "knob", cause: "knob" },
+  { id: 2, who: "Clara", item: "Ringlet cable, cobalt", price: 1900, build: 620, days: 0, img: "r1", say: "It was meant to arrive on Monday. Any idea where it is?", what: "late", by: "courier", want: "news", cause: "courier" },
+  { id: 3, who: "Dev", item: "D9 in Graphite", price: 7800, build: 3200, days: 2, img: "d9", say: "Lovely pad, but I ordered silent keys and these click.", what: "wrong", by: "us", want: "new", cause: "switch" },
+  { id: 4, who: "Mei", item: "Ringlet cable, tomato", price: 1900, build: 620, days: 4, img: "s2", say: "The red is brighter than I expected. Can I send it back?", what: "back", by: "them", want: "money", cause: "colour" },
+  { id: 5, who: "Rohan", item: "D9 with the name ROHAN", price: 7700, build: 3300, days: 3, img: "d6", say: "I think I’d like a different colour. Can I return this one?", what: "back", by: "them", want: "money", name: true, cause: "colour" },
+  { id: 6, who: "Sara", item: "D9 in Bone", price: 7400, build: 3100, days: 0, img: "d2", say: "You said it would ship last week. I need it or a refund, please.", what: "late", by: "us", want: "money", cause: "print" }
+].map(c => ({ ...c, tone: "warm", done: false }));
+const CAUSE = { knob: ["Knob comes loose in the post", 5, "Add a foam ring under the knob before packing."], courier: ["Courier runs late", 4, "Give a date range, not one day."], colour: ["Colour looks different at home", 3, "Add a photo in daylight to every colour."], switch: ["Wrong switches fitted", 2, "Read the order out loud at the last check."], print: ["Printing takes longer than planned", 2, "Promise 9 days, plan for 7."] };
+let L, cur = 1, tab = "fx", typed = {}; try { L = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} if (!Array.isArray(L) || !L.length) L = make();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(L)); } catch (e) {} };
+/* The rules, in order. Returns: what to do, why it is fair, what it costs us, and the line for the reply. */
+function rule(c) {
+  const SHIP = 180;
+  if (c.what === "back") {
+    if (c.name) return ["Offer a new body at cost", "It has a name on it, so nobody else can use it.", 0, `Because it has your name on it, we can’t sell it to anyone else. What I can do is make you a new body in another colour for ${inr(c.build)}, and you keep the rest.`];
+    if (c.days <= 7) return ["Take it back and refund it", "It’s within 7 days. They pay to send it.", c.want === "news" ? 0 : SHIP, `Yes, you can send it back. Once it’s here I’ll refund ${inr(c.price)} the same day. You only pay for the delivery back to us.`];
+    return ["Offer a swap", "The 7 days are over, but a swap keeps them happy.", SHIP * 2, "The 7 days for a refund have passed, but I’d still like you to love it. I can swap it for another colour."];
+  }
+  if (c.want === "money" && c.by !== "them") return ["Refund it today", c.by === "us" ? "It’s our mistake. Don’t make them wait again." : "The courier is our problem, not theirs.", c.price, `I’ve refunded the full ${inr(c.price)}. It should reach you in 3 to 5 days.`];
+  if (c.what === "late") {
+    if (c.by === "us") return ["Send it today, and take off the delivery fee", "We promised a date and missed it.", SHIP + 120, "It leaves today by the faster service, and I’ve refunded your delivery fee."];
+    if (c.by === "courier") return ["Call the courier today", "If there’s no news in 2 days, send a new one.", c.want === "new" ? c.build + SHIP : 0, c.want === "new" ? "I’m not going to make you wait for the courier. A new one leaves today." : "I’m calling the courier today and I’ll message you by 6 pm with what they say. If it hasn’t moved in 2 days, I’ll send you a new one."];
+    return ["Fix the address and send it again", "They pay for the second delivery.", 0, `It came back to us because of the address. Send me the right one and it goes out the same day. The second delivery is ${inr(SHIP)}.`];
+  }
+  if (c.what === "broken") {
+    if (c.by === "them") return ["Sell them the part at cost", "Accidents happen. A cheap repair keeps a customer.", 0, `These things happen. I can send the part you need at cost, with a two-minute guide to fit it.`];
+    if (c.part) return [`Send a new ${c.part} today`, "It takes a minute to swap, so they’re not without the pad.", 240 + SHIP, `A new ${c.part} leaves today. It pulls off and pushes on, no tools needed. If it still isn’t right, I’ll replace the whole thing.`];
+    return ["Send a new one today", "Don’t ask for the old one back.", c.build + SHIP, "A new one leaves today. You don’t need to send the old one back."];
+  }
+  if (c.by === "them") return ["Swap it", "They pay one delivery, we pay the other.", SHIP, `I’m happy to swap it. You send this one back, and I’ll pay to send the new one.`];
+  return ["Send the right one, and collect the wrong one", "They shouldn’t have to do any work.", 240 + SHIP * 2, "The right one leaves today. When it arrives, the courier will collect the other one, so you don’t have to do anything."];
+}
+function reply(c) {
+  const [, , , line] = rule(c), sorry = c.by === "them" ? (c.what === "back" ? "Thanks for telling me." : "Thanks for letting me know.") : { late: "I’m sorry about the wait.", broken: "I’m sorry it arrived like that.", wrong: "I’m sorry, that’s our mistake.", back: "Thanks for telling me." }[c.what === "wrong" && c.by === "courier" ? "broken" : c.what];
+  return c.tone === "short" ? `Hi ${c.who}, ${sorry[0] === "I" ? sorry : sorry[0].toLowerCase() + sorry.slice(1)} ${line}` : `Hi ${c.who},\n\n${sorry} ${line}\n\nIf anything is still not right, just reply here. It comes straight to me.`;
+}
+function side() { $(".list").innerHTML = L.map(c => `<button class="case${c.done ? " is-done" : ""}" data-id="${c.id}" aria-current="${c.id === cur}"><img src="/tools/img/${c.img}.jpg" alt=""><span><b>${c.who}</b><small>${c.done ? "Solved" : WHAT[c.what]}</small></span></button>`).join(""); const n = L.filter(c => !c.done).length; $("h1").textContent = n ? `${n} ${n > 1 ? "people need" : "person needs"} a fix` : "Everyone is sorted"; }
+const pick = (q, k, o, v) => `<fieldset><legend>${q}</legend><div class="pick">${Object.entries(o).map(([a, b]) => `<label><input type="radio" name="${k}" value="${a}"${a === v ? " checked" : ""}><span>${b}</span></label>`).join("")}</div></fieldset>`;
+function mid() { const c = L.find(x => x.id === cur); $(".mid").innerHTML = `<button class="back" type="button" data-back>Back</button><div class="said"><img src="/tools/img/${c.img}.jpg" alt=""><div><blockquote>“${c.say}”</blockquote><p class="note" style="margin-top:10px">${c.who} · ${c.item} · ${inr(c.price)}</p></div></div>${pick("What happened?", "what", WHAT, c.what)}${c.what === "back" ? "" : pick("Who caused it?", "by", WHO, c.by)}${pick("What do they want?", "want", WANT, c.want)}`; }
+function ans() { const c = L.find(x => x.id === cur), [a, b, n] = rule(c); $(".ans").innerHTML = `<div class="fix" aria-live="polite"><p class="note">The fair fix</p><h2>${a}</h2><p>${b}</p><p><span>Costs us</span><span>${n ? inr(n) : "Nothing"}</span></p></div><div><h3><label for="rp">The reply</label></h3><div class="seg" role="group" aria-label="Length"><button type="button" data-tone="warm" aria-pressed="${c.tone === "warm"}">Friendly</button><button type="button" data-tone="short" aria-pressed="${c.tone === "short"}">Short</button></div><textarea id="rp"></textarea></div><div class="row"><button class="btn btn--line" type="button" data-copy>Copy</button><button class="btn" type="button" data-done>${c.done ? "Open again" : "Mark as solved"}</button></div>`; $("#rp").value = typed[cur] ?? reply(c); }
+function why() { const n = Object.entries(CAUSE).map(([k, [t, q, d]]) => [t, q + L.filter(c => c.cause === k && c.done).length, d]).sort((a, b) => b[1] - a[1]), m = n[0][1]; $(".why").innerHTML = `<p style="max-width:52ch;margin-bottom:22px">Fixing one person is a reply. Fixing the cause means nobody has to write in again. Sample numbers from the last 30 days, plus the ones you solve here.</p><ul>${n.map(([t, q, d]) => `<li><b>${t}</b><span class="bar"><i style="width:${q / m * 78}%"></i>${q}</span><span>${d}</span></li>`).join("")}</ul>`; }
+const all = () => { save(); side(); mid(); ans(); why(); };
+document.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const d = b.dataset, c = L.find(x => x.id === cur);
+  if (d.id) { cur = +d.id; document.body.classList.add("is-open"); all(); scrollTo(0, 0); if (innerWidth <= 860) $(".mid").focus(); else $(`[data-id="${cur}"]`).focus(); }
+  else if ("back" in d) { document.body.classList.remove("is-open"); $(`[data-id="${cur}"]`).focus(); }
+  else if (d.tone) { c.tone = d.tone; delete typed[cur]; save(); ans(); $(`[data-tone="${d.tone}"]`).focus(); }
+  else if ("copy" in d) navigator.clipboard?.writeText($("#rp").value).then(() => { b.textContent = "Copied"; setTimeout(() => { b.textContent = "Copy"; }, 1200); }, () => {});
+  else if ("done" in d) { c.done = !c.done; if (c.done) { const n = L.find(x => !x.done); if (n && innerWidth > 860) cur = n.id; else document.body.classList.remove("is-open"); } all(); scrollTo(0, 0); }
+  else if (d.tab) { tab = d.tab; document.body.classList.remove("is-open"); document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b)); $(".fx").hidden = tab !== "fx"; $(".why").hidden = tab !== "why"; }
+  else if ("reset" in d) { L = make(); typed = {}; cur = 1; document.body.classList.remove("is-open"); all(); } });
+document.addEventListener("input", e => { const c = L.find(x => x.id === cur), n = e.target.name; if (e.target.id === "rp") typed[cur] = e.target.value; else if (n) { c[n] = e.target.value; if (n === "what" && c.what === "back") c.by = "them"; delete typed[cur]; save(); side(); ans(); if (n === "what") { mid(); $(`[name=what]:checked`).focus(); } } });
+all();
+</script>
+</body>
+</html>

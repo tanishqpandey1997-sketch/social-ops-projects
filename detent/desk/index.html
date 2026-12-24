@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order desk · Detent (concept)</title>
+<meta name="description" content="One place for every order, from the first message to delivery. A working demo with made-up orders, by Tanisq Pandey.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/detent/detent.css?v=1">
+<style>
+  body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  .dk { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 420px; }
+  .dk-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 8px 0 0 24px; }
+  .dk-head { display: flex; align-items: flex-end; gap: 24px; padding-right: 24px; flex-wrap: wrap; }
+  h1 { font-size: 34px; letter-spacing: -.045em; line-height: 1.05; font-weight: 700; }
+  .dk-tabs { display: flex; margin-left: auto; background: rgba(29,29,31,.07); padding: 3px; border-radius: 11px; } .dk-tabs button { min-height: 36px; padding: 0 16px; border-radius: 9px; font-weight: 600; font-size: 14px; color: var(--soft); } .dk-tabs [aria-selected=true] { background: #fff; color: var(--ink); }
+  .dk-board { flex: 1; min-height: 0; margin-top: 22px; display: grid; grid-template-columns: repeat(5, minmax(136px, 1fr)); gap: 12px; overflow: auto; padding: 0 24px 24px 3px; margin-left: -3px; }
+  .dk-col h2 { font-size: 14px; font-weight: 600; padding: 0 2px 10px; display: flex; justify-content: space-between; position: sticky; top: 0; background: var(--paper); z-index: 1; } .dk-col h2 span { color: var(--soft); font-weight: 400; }
+  .dk-card { display: block; width: 100%; text-align: left; background: var(--card); border-radius: 14px; padding: 12px; margin-bottom: 10px; transition: box-shadow .15s; }
+  .dk-card:hover { box-shadow: 0 0 0 1px rgba(29,29,31,.25); } .dk-card[aria-current=true] { box-shadow: inset 0 0 0 2px var(--ink); }
+  .dk-card svg { display: block; width: 100%; height: auto; margin-bottom: 11px; }
+  .dk-card b { display: flex; justify-content: space-between; font-weight: 600; font-size: 16px; letter-spacing: -.01em; } .dk-card b span { font-weight: 400; font-size: 13px; color: var(--soft); letter-spacing: 0; align-self: center; }
+  .dk-card p { font-size: 13px; color: var(--soft); margin-top: 2px; } .dk-card p.is-now { color: #b32c00; font-weight: 600; }
+  .dk-empty { font-size: 13px; color: var(--soft); padding: 14px; border: 1px dashed var(--line); border-radius: 14px; }
+  .dk-parts { margin-top: 22px; overflow: auto; padding: 0 24px 24px 0; } table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 14px; overflow: hidden; } th, td { text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; } th { font-size: 13px; font-weight: 400; color: var(--soft); } tr:last-child td { border: 0; } td:first-child { font-weight: 600; } td i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 10px; vertical-align: -2px; border: 1px solid rgba(29,29,31,.16); } .is-low { color: #b32c00; font-weight: 600; }
+  .dk-side { background: var(--card); min-height: 0; overflow-y: auto; padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 22px; }
+  .dk-side h2 { font-size: 26px; letter-spacing: -.035em; line-height: 1.1; } .dk-side h3 { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+  .dk-id { display: flex; justify-content: space-between; align-items: center; min-height: 28px; } .dk-close { display: none; min-height: 44px; padding: 0 4px; font-weight: 600; }
+  .dk-pic { background: var(--paper); border-radius: 14px; padding: 22px 60px; } .dk-pic svg { display: block; width: 100%; height: auto; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; } dt { color: var(--soft); } dd { margin: 0; text-align: right; font-weight: 500; }
+  .dk-msg { max-width: 86%; padding: 10px 13px; border-radius: 14px 14px 14px 4px; background: var(--paper); margin-bottom: 8px; width: fit-content; } .dk-msg.is-me { margin-left: auto; background: var(--ink); color: #fff; border-radius: 14px 14px 4px 14px; }
+  textarea { width: 100%; min-height: 104px; border: 0; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); padding: 12px 14px; resize: vertical; display: block; background: #fff; }
+  .dk-row { display: flex; gap: 8px; margin-top: 8px; } .dk-row .dt-btn { min-height: 44px; padding: 0 16px; flex: 1; font-size: 14px; }
+  .dk-check label { display: flex; align-items: center; gap: 12px; min-height: 40px; border-bottom: 1px solid var(--line); cursor: pointer; } .dk-check input { width: 18px; height: 18px; accent-color: var(--ink); margin: 0; } .dk-check input:checked + span { color: var(--soft); text-decoration: line-through; }
+  .dk-foot { display: flex; justify-content: space-between; gap: 12px; padding: 10px 24px; font-size: 13px; color: var(--soft); border-top: 1px solid var(--line); } .dk-foot button { text-decoration: underline; text-underline-offset: 3px; min-height: 24px; }
+  @media (max-width: 1400px) { .dk { grid-template-columns: minmax(0, 1fr) 370px; } .dk-side { padding: 18px 18px 22px; } }
+  @media (max-width: 860px) {
+    body { height: auto; overflow: visible; min-height: 100dvh; } .dk { display: block; } .dk-main { padding: 4px 16px 0; } .dk-head { padding: 0; gap: 14px; } .dk-tabs { margin: 0; width: 100%; } .dk-tabs button { flex: 1; min-height: 42px; }
+    .dk-board { display: block; margin-left: 0; padding: 0 0 20px; overflow: visible; } .dk-col { margin-bottom: 20px; } .dk-card { display: grid; grid-template-columns: 92px 1fr; gap: 0 14px; align-items: center; } .dk-card svg { margin: 0; grid-row: span 2; } .dk-card b { align-self: end; } .dk-card p { align-self: start; } .dk-parts { padding: 0 0 20px; } th, td { padding: 12px 10px; }
+    .dk-side { display: none; } .is-open .dk-side { display: flex; position: fixed; inset: 0; z-index: 5; padding: 12px 16px 28px; } .is-open { overflow: hidden; } .dk-close { display: block; } .dk-foot { padding: 12px 16px; }
+  }
+</style>
+</head>
+<body>
+<header class="dt-top"><a class="dt-logo" href="/detent/build/"><i></i>detent</a><nav><a href="/detent/build/">Build</a><a href="/detent/desk/" aria-current="page">Order desk</a><a href="https://tanisq-pandey-ops.vercel.app/case-study/order-desk/">Case study</a></nav></header>
+<main class="dk">
+  <div class="dk-main">
+    <div class="dk-head"><h1 data-title></h1><div class="dk-tabs" role="tablist"><button role="tab" data-tab="orders" aria-selected="true">Orders</button><button role="tab" data-tab="parts" aria-selected="false">Parts</button></div></div>
+    <div class="dk-board"></div><div class="dk-parts" hidden></div>
+  </div>
+  <aside class="dk-side" aria-label="Order details" tabindex="-1"></aside>
+</main>
+<footer class="dk-foot"><span>Working demo. Made-up orders, saved only in this browser.</span><button type="button" data-reset>Start again</button></footer>
+<script type="module">
+import { COLORS, SWITCHES, STAGES, price, inr, nice, load, save, reset, padSvg } from "/detent/lib/shop.js?v=1";
+const $ = s => document.querySelector(s), esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+let list = load(), cur = null, tab = "orders", drafts = {};
+const STEPS = ["Print the body", "Fit the switches", "Fit keys and knob", "Test every key", "Pack and add the label"], STEP_STAGE = [2, 2, 2, 2, 3];
+const late = o => o.stage < 4 && o.due < Date.now() + 36e5 * 12, waiting = o => o.stage < 4 && !o.msgs[o.msgs.length - 1].me;
+const colour = s => s.body === s.keys ? COLORS[s.body].name : `${COLORS[s.body].name} with ${COLORS[s.keys].name.toLowerCase()} keys`;
+const status = o => o.stage === 4 ? ["Sent"] : late(o) ? ["Due today", 1] : waiting(o) ? ["Reply waiting", 1] : ["Due " + nice(o.due)];
+
+/* A first draft from saved replies, filled with this order's facts. No AI runs here: that is the next step. */
+function draft(o) {
+  const s = o.spec, hi = `Hi ${o.who === "You" ? "there" : o.who}, `, cost = inr(price(s)), left = STEPS.filter((_, i) => !o.done.includes(i))[0], ask = o.msgs.filter(m => !m.me).map(m => m.t).join(" ").toLowerCase();
+  const extra = (/mac/.test(ask) && o.stage < 2 ? " Yes, it works with a Mac." : "") + (/engrave/.test(ask) && s.text && o.stage < 2 ? ` Yes, we can engrave “${s.text}”.` : "");
+  return hi + [
+    `thanks for writing in.${extra} The D9 in ${COLORS[s.body].name}, with ${SWITCHES[s.sw].name.toLowerCase()} keys, is ${cost}. It takes 9 days. Shall I start it?`,
+    `great, I’ll start today. Your D9 is ${cost} and should be ready by ${nice(o.due)}. I’ll send the payment link next.`,
+    late(o) ? `sorry for the wait. ${left ? `The next step is: ${left.toLowerCase()}.` : "It’s built and tested."} I’ll message you again today with an update.` : `your D9 is being built. ${left ? `Next step: ${left.toLowerCase()}.` : "It’s built and tested."} It should be ready by ${nice(o.due)}.`,
+    `your D9 is packed and leaves today. I’ll send the tracking link as soon as I have it.`,
+    `hope the D9 is settling in. If you share a photo of your desk, we’d love to post it.`
+  ][o.stage];
+}
+function board() {
+  $(".dk-board").innerHTML = STAGES.map((n, i) => { const c = list.filter(o => o.stage === i).sort((a, b) => a.due - b.due); return `<section class="dk-col"><h2>${n} <span>${c.length}</span></h2>${c.map(o => { const [t, now] = status(o); return `<button class="dk-card" data-id="${o.id}" aria-current="${o.id === cur}">${padSvg(o.spec)}<b>${esc(o.who)} <span>${o.id}</span></b><p${now ? ' class="is-now"' : ""}>${t}</p></button>`; }).join("") || '<p class="dk-empty">Nothing here</p>'}</section>`; }).join("");
+  const n = list.filter(o => late(o) || waiting(o)).length; $("[data-title]").textContent = n ? `${n} need${n === 1 ? "s" : ""} you today` : "All clear for today";
+}
+function parts() {
+  // what the open orders still need, against a made-up shelf
+  const open = list.filter(o => o.stage < 2 || (o.stage === 2 && !o.done.includes(0))), keysFor = list.filter(o => o.stage < 2 || (o.stage === 2 && !o.done.includes(2))), sw = list.filter(o => o.stage < 2 || (o.stage === 2 && !o.done.includes(1)));
+  const shelf = { bone: 3, white: 4, graphite: 1, signal: 0, moss: 1, sky: 1 }, rows = [];
+  Object.keys(COLORS).forEach(c => rows.push([`<i style="background:${COLORS[c].hex}"></i>${COLORS[c].name} body`, shelf[c], open.filter(o => o.spec.body === c).length]));
+  Object.keys(SWITCHES).forEach((k, i) => rows.push([`${SWITCHES[k].name} switches`, [40, 24, 4][i], sw.filter(o => o.spec.sw === k).length * 9]));
+  rows.push(["Knobs", 12, keysFor.length]);
+  $(".dk-parts").innerHTML = `<table><thead><tr><th>Part</th><th>On the shelf</th><th>Needed</th><th>Order</th></tr></thead><tbody>${rows.map(([n, h, u]) => `<tr><td>${n}</td><td>${h}</td><td>${u}</td><td${u > h ? ' class="is-low"' : ""}>${u > h ? u - h + " more" : "Enough"}</td></tr>`).join("")}</tbody></table>`;
+}
+function side() {
+  const o = list.find(x => x.id === cur), el = $(".dk-side"); if (!o) { el.innerHTML = ""; return; }
+  const s = o.spec, ready = o.stage !== 2 && o.stage !== 3 || STEPS.every((_, i) => STEP_STAGE[i] > o.stage || o.done.includes(i)), row = (a, b) => `<dt>${a}</dt><dd>${b}</dd>`;
+  el.innerHTML = `<div class="dk-id"><span class="dt-note">${o.id} · ${o.via}</span><button class="dk-close" type="button" data-close>Close</button></div>
+  <h2>${esc(o.who)}</h2><div class="dk-pic">${padSvg(s)}</div>
+  <dl>${row("Colours", colour(s))}${row("Feel", SWITCHES[s.sw].name)}${s.text ? row("Text", esc(s.text)) : ""}${row("Price", inr(price(s)))}${row("Due", nice(o.due))}</dl>
+  <section><h3>Messages</h3>${o.msgs.map(m => `<p class="dk-msg${m.me ? " is-me" : ""}">${esc(m.t)}</p>`).join("")}</section>
+  <section><h3><label for="rp">Reply, drafted from this order</label></h3><textarea id="rp">${esc(drafts[o.id] ?? draft(o))}</textarea><div class="dk-row"><button class="dt-btn dt-btn--line" type="button" data-copy>Copy</button><button class="dt-btn" type="button" data-send>Mark as replied</button></div></section>
+  ${o.stage >= 2 && o.stage < 4 ? `<section class="dk-check"><h3>Build steps</h3>${STEPS.map((t, i) => `<label><input type="checkbox" data-step="${i}"${o.done.includes(i) ? " checked" : ""}><span>${t}</span></label>`).join("")}</section>` : ""}
+  ${o.stage < 4 ? `<div><button class="dt-btn" style="width:100%${ready ? "" : ";opacity:.45"}" type="button" data-next aria-disabled="${!ready}">Move to ${STAGES[o.stage + 1].toLowerCase()}</button>${ready ? "" : `<p class="dt-note" style="margin-top:8px;text-align:center">Finish the steps first</p>`}</div>` : ""}`;
+}
+function all() { board(); parts(); side(); }
+function open(id, focus) { cur = id; document.body.classList.toggle("is-open", !!id && focus); board(); side(); $(".dk-side").scrollTop = 0; if (id && focus && innerWidth <= 860) $(".dk-side").focus(); }
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return; const o = list.find(x => x.id === cur), d = b.dataset;
+  if (d.id) return open(d.id, true);
+  if ("close" in d) { document.body.classList.remove("is-open"); $(`.dk-card[data-id="${cur}"]`)?.focus(); return; }
+  if (d.tab) { tab = d.tab; document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b)); $(".dk-board").hidden = tab !== "orders"; $(".dk-board").style.display = tab !== "orders" ? "none" : ""; $(".dk-parts").hidden = tab !== "parts"; return; }
+  if ("reset" in d) { list = reset(); drafts = {}; return open(first(), false), all(); }
+  if (!o) return;
+  if ("copy" in d) { navigator.clipboard?.writeText($("#rp").value).then(() => { b.textContent = "Copied"; setTimeout(() => { b.textContent = "Copy"; }, 1200); }, () => {}); return; }
+  if ("send" in d) { const t = $("#rp").value.trim(); if (!t) return; o.msgs.push({ me: true, t, at: Date.now() }); delete drafts[o.id]; save(list); return all(); }
+  if ("next" in d && b.getAttribute("aria-disabled") !== "true") { o.stage++; delete drafts[o.id]; save(list); all(); $(`.dk-card[data-id="${o.id}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" }); }
+});
+document.addEventListener("input", e => {
+  const o = list.find(x => x.id === cur); if (!o) return;
+  if (e.target.id === "rp") drafts[o.id] = e.target.value;
+  if (e.target.dataset.step) { const i = +e.target.dataset.step; o.done = e.target.checked ? [...o.done, i] : o.done.filter(x => x !== i); save(list); const y = $(".dk-side").scrollTop; all(); $(".dk-side").scrollTop = y; $(`[data-step="${i}"]`)?.focus({ preventScroll: true }); }
+});
+addEventListener("keydown", e => { if (e.key === "Escape") document.body.classList.remove("is-open"); });
+addEventListener("storage", () => { list = load(); all(); });
+const first = () => (list.find(late) || list.find(waiting) || list[0]).id, want = location.hash.slice(1);
+all(); open(list.some(o => o.id === want) ? want : first(), !!want);
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The launch feed · Detent (concept)</title>
+<meta name="description" content="Nine launch posts and a reel for a concept macro pad, with their captions. By Tanisq Pandey.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/detent/detent.css?v=1">
+<style>
+  .fd { max-width: 900px; margin: 0 auto; padding: 20px 24px 64px; }
+  .fd-me { display: grid; grid-template-columns: 96px 1fr; gap: 22px; align-items: center; margin-bottom: 26px; } .fd-me i { width: 96px; height: 96px; border-radius: 50%; background: var(--hot); position: relative; } .fd-me i::after { content: ""; position: absolute; left: 44px; top: 12px; width: 8px; height: 28px; border-radius: 8px; background: #fff; }
+  h1 { font-size: 26px; letter-spacing: -.035em; line-height: 1.1; } .fd-me p { margin-top: 5px; max-width: 46ch; }
+  .fd-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .fd-grid button { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: #ddd; } .fd-grid img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s cubic-bezier(.22,1,.36,1); } .fd-grid button:hover img { transform: scale(1.03); }
+  .fd-reel::after { content: ""; position: absolute; right: 12px; top: 12px; border: solid transparent; border-width: 9px 0 9px 15px; border-left-color: #fff; }
+  dialog { margin: auto; border: 0; padding: 0; background: var(--card); color: inherit; border-radius: 18px; overflow: hidden; width: min(920px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); } dialog::backdrop { background: rgba(29,29,31,.72); }
+  .fd-post { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } .fd-post :is(img, video) { width: 100%; height: 100%; max-height: calc(100dvh - 32px); object-fit: cover; display: block; background: #ddd; } .fd-post video { object-fit: contain; background: #1d1d1f; }
+  .fd-cap { padding: 24px 26px; display: flex; flex-direction: column; } .fd-cap b { font-size: 22px; letter-spacing: -.03em; line-height: 1.15; } .fd-cap p { margin-top: 12px; white-space: pre-line; } .fd-cap .dt-note { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); } .fd-cap div { margin-top: auto; padding-top: 22px; display: flex; gap: 8px; } .fd-cap .dt-btn { min-height: 44px; padding: 0 16px; } .fd-cap .dt-btn:last-child { margin-left: auto; }
+  @media (max-width: 700px) { .fd { padding: 12px 0 40px; } .fd-me { padding: 0 16px; grid-template-columns: 72px 1fr; gap: 16px; margin-bottom: 18px; } .fd-me i { width: 72px; height: 72px; } .fd-me i::after { left: 33px; top: 9px; width: 6px; height: 21px; } h1 { font-size: 22px; } .fd-grid { gap: 2px; } dialog { overflow: auto; } .fd-post { display: block; } .fd-post :is(img, video) { height: auto; max-height: 62dvh; } .fd-cap { padding: 18px; } }
+</style>
+</head>
+<body>
+<header class="dt-top"><a class="dt-logo" href="/detent/build/"><i></i>detent</a><nav><a href="/detent/feed/" aria-current="page">Feed</a><a href="/detent/build/">Build</a><a href="https://tanisq-pandey-ops.vercel.app/case-study/detent-launch/">Case study</a></nav></header>
+<main class="fd">
+  <div class="fd-me"><i></i><div><h1>detent</h1><p>Small desk tools with a good click. Build yours: nine keys, one knob, your colours.</p><p class="dt-note">Concept brand. This account isn’t real.</p></div></div>
+  <div class="fd-grid"></div>
+</main>
+<dialog aria-label="Post"></dialog>
+<script>
+// newest first, as a feed shows them. day: the day it goes out in the 14-day plan
+var P = [
+  [9, 14, "Packed by hand", "Foam, box, your pad, one last test of every key.\nWant to see yours being packed? Send us your order number.", "Shows care after the sale, and brings people back to DMs."],
+  [8, 12, "Which one is you?", "Graphite, bone or signal.\nTell us in the comments and we’ll guess your job.", "An easy question to answer, so more people comment."],
+  [7, 10, "Drop 01", "It’s open. Three colours, or build your own.\nMade in 9 days. Link in bio.", "The launch post. One message, one link."],
+  [6, 8, "Make it yours", "Sky body, chalk keys, one loud first key.\nWhat would yours look like? The builder is in our bio.", "Sends people to the build page before the drop."],
+  [5, 7, "Sound on", "Nine keys and one knob.\nHeadphones help.", "The reel. Sound and movement, no talking.", "reel"],
+  [4, 5, "What’s inside", "Base. Body. Switches. Keys. Knob.\nNo glue, so every part can be replaced.", "Answers “is it well made?” before anyone asks."],
+  [3, 4, "9 keys, 9 fewer clicks", "Not sure what you’d put on nine keys? Start with these.\nSave it for setup day.", "Useful on its own, so people save it."],
+  [2, 2, "A click you can feel", "A detent is the tiny stop you feel when a knob turns.\nWe named the whole thing after it.", "Explains the name in one line."],
+  [1, 1, "Hello", "This is the D9.\nMore soon.", "The teaser. The product and almost no words."]
+];
+var g = document.querySelector(".fd-grid"), d = document.querySelector("dialog"), at = 0;
+g.innerHTML = P.map(function (p, i) { return '<button type="button" data-i="' + i + '"' + (p[5] ? ' class="fd-reel"' : "") + '><img src="/detent/feed/img/p' + p[0] + '.jpg" alt="' + p[2] + '" width="1080" height="1350"></button>'; }).join("");
+function show(i) { at = (i + P.length) % P.length; var p = P[at]; d.innerHTML = '<div class="fd-post">' + (p[5] ? '<video src="/detent/feed/reel.mp4" poster="/detent/feed/reel.jpg" controls autoplay loop playsinline></video>' : '<img src="/detent/feed/img/p' + p[0] + '.jpg" alt="' + p[2] + '">') + '<div class="fd-cap"><b>' + p[2] + "</b><p>" + p[3] + '</p><p class="dt-note">Day ' + p[1] + ". " + p[4] + '</p><div><button class="dt-btn dt-btn--line" data-go="-1" type="button" aria-label="Newer post">←</button><button class="dt-btn dt-btn--line" data-go="1" type="button" aria-label="Older post">→</button><button class="dt-btn" data-x type="button">Close</button></div></div></div>'; if (!d.open) d.showModal(); }
+g.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) show(+b.dataset.i); });
+d.addEventListener("click", function (e) { var b = e.target.closest("button"); if (e.target === d || (b && "x" in b.dataset)) d.close(); else if (b && b.dataset.go) { var n = b.dataset.go; show(at + +n); d.querySelector('[data-go="' + n + '"]').focus(); } });
+d.addEventListener("close", function () { d.innerHTML = ""; });
+d.addEventListener("keydown", function (e) { if (e.key === "ArrowRight") show(at + 1); if (e.key === "ArrowLeft") show(at - 1); });
+</script>
+</body>
+</html>

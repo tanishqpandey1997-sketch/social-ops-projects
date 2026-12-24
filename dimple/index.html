@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dimple: reel to order (concept) · Tanisq Pandey</title>
+<meta name="description" content="Comment on a reel, get a message, place an order. A working demo for a made-up desk lamp, by Tanisq Pandey.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/tools/tools.css">
+<style>
+  :root { --amber: #ffb469; }
+  main { display: grid; grid-template-columns: minmax(330px, 380px) minmax(0, 1fr); gap: 56px; max-width: 1120px; width: 100%; margin: 0 auto; padding: 12px 24px 32px; align-items: start; }
+  .phone { position: relative; height: min(740px, calc(100dvh - 134px)); min-height: 540px; border-radius: 34px; overflow: hidden; background: #14090f; color: #fff; display: flex; flex-direction: column; }
+  /* the reel */
+  .reel { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 20px; }
+  .reel video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .reel > :not(video) { position: relative; } .reel .say { position: absolute; top: 34px; left: 24px; right: 24px; font-size: 38px; line-height: 1; letter-spacing: -.045em; font-weight: 700; text-wrap: balance; }
+  .reel .cap { font-size: 15px; margin-bottom: 14px; } .reel .cap b { display: block; }
+  .bar { display: flex; gap: 8px; } .bar input { flex: 1; min-width: 0; border-radius: 99px; background: rgba(20,9,15,.72); box-shadow: inset 0 0 0 1px rgba(255,255,255,.4); color: #fff; min-height: 48px; padding: 0 18px; } .bar input::placeholder { color: #cdbfc6; }
+  .bar button { min-height: 48px; padding: 0 20px; border-radius: 99px; background: var(--amber); color: #27110a; font-weight: 700; flex: none; } .bar button:hover { background: #ffc487; }
+  .reel .hint { font-size: 14px; color: #ffd9b3; min-height: 21px; margin-bottom: 8px; }
+  .phone :focus-visible { outline-color: #fff; } .log:focus { outline: none; }
+  /* the chat */
+  .chat { position: absolute; inset: 0; background: #1b0f16; display: flex; flex-direction: column; }
+  .chat header { display: flex; align-items: center; gap: 11px; padding: 16px 18px; border-bottom: 1px solid rgba(255,255,255,.12); } .chat header img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; } .chat header b { display: block; line-height: 1.2; } .chat header span { font-size: 13px; color: #cdbfc6; }
+  .log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 8px; overscroll-behavior: contain; scrollbar-width: none; } .log > :first-child { margin-top: auto; }
+  .m { max-width: 82%; padding: 10px 14px; border-radius: 19px; background: #35232c; align-self: flex-start; overflow-wrap: anywhere; white-space: pre-line; } .m.me { align-self: flex-end; background: var(--amber); color: #27110a; font-weight: 500; } .m.sys { background: none; align-self: center; text-align: center; font-size: 13px; color: #cdbfc6; padding: 4px; }
+  .m.new { animation: in .26s cubic-bezier(.2,.8,.3,1); } @keyframes in { from { transform: translateY(10px); } }
+  .m img { width: 100%; height: auto; border-radius: 12px; margin: 2px 0 8px; aspect-ratio: 1; object-fit: cover; } .m.pic { width: 62%; padding: 8px 8px 11px; } .m.pic span { padding: 0 6px; display: block; }
+  .ask { padding: 4px 14px 10px; display: flex; flex-wrap: wrap; gap: 8px; } .ask button { min-height: 44px; padding: 0 16px; border-radius: 99px; box-shadow: inset 0 0 0 1.5px var(--amber); color: #ffd3a3; font-weight: 600; font-size: 15px; } .ask button:hover { background: rgba(255,180,105,.14); }
+  .ask.cols { display: grid; grid-template-columns: repeat(4, 1fr); } .ask.cols button { padding: 0 0 9px; border-radius: 15px; box-shadow: none; background: #35232c; overflow: hidden; text-align: center; font-size: 13px; color: #fff; } .ask.cols button:hover { background: #4a323d; } .ask.cols img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; margin-bottom: 7px; }
+  .chat .bar { padding: 6px 14px 14px; } .chat .bar input { background: #35232c; box-shadow: none; }
+  /* what the team sees */
+  .team .head { padding: 0; margin-bottom: 22px; justify-content: space-between; } .lead { color: var(--soft); max-width: 46ch; margin: 8px 0 24px; font-size: 16px; }
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 28px; padding: 0; list-style: none; } .steps li { border-top: 3px solid var(--line); padding-top: 9px; font-size: 14px; font-weight: 600; color: var(--soft); } .steps .on { border-color: var(--hot); color: var(--ink); }
+  .order { background: #fff; border-radius: 18px; padding: 24px; } .order h2 { margin-bottom: 14px; } .order dl { display: grid; grid-template-columns: 128px 1fr; margin: 0; } .order dt, .order dd { padding: 12px 0; border-top: 1px solid var(--line); margin: 0; } .order dt { color: var(--soft); } .order dd { font-weight: 600; overflow-wrap: anywhere; } .order dd.no { font-weight: 400; color: var(--soft); }
+  .next { background: var(--tint); border-radius: 14px; padding: 15px 17px; margin-top: 12px; } .next b { display: block; } .next.warn { background: #fbe7e0; }
+  .fun { padding: 0; margin: 0 0 26px; list-style: none; } .fun li { display: grid; grid-template-columns: 148px 1fr 92px; gap: 16px; align-items: center; min-height: 50px; border-top: 1px solid var(--line); font-weight: 600; } .fun i { display: flex; align-items: center; gap: 10px; font-style: normal; font-variant-numeric: tabular-nums; } .fun i::before { content: ""; height: 14px; width: calc((100% - 52px) * var(--w)); background: #b9bac0; border-radius: 0 4px 4px 0; } .fun .hot i::before { background: var(--hot); } .fun small { font-size: 13px; font-weight: 400; color: var(--soft); text-align: right; } .fun .hot small { color: var(--hot); font-weight: 600; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; gap: 32px; padding: 0 16px 28px; } .phone { height: calc(100dvh - 90px); max-height: 720px; min-height: 500px; } .team .head { gap: 12px; } .team .seg { width: 100%; } .team .seg button { flex: 1; } .steps li { font-size: 12px; } .fun li { grid-template-columns: 104px 1fr; padding: 8px 0; gap: 4px 10px; } .fun small { grid-column: 2; text-align: left; } .order { padding: 20px; } .order dl { grid-template-columns: 96px 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .m.new { animation: none; } }
+</style>
+</head>
+<body>
+<header class="top"><b>Dimple</b><nav><button type="button" data-reset>Start again</button><a href="https://tanisq-pandey-ops.vercel.app/case-study/dimple/">Case study</a></nav></header>
+<main>
+  <section class="phone" aria-label="What the customer sees"></section>
+  <section class="team" aria-label="What the team sees"></section>
+</main>
+<footer class="foot"><span>Working demo with a made-up lamp. Replies are written in advance, not AI. Nothing is sent, sold or saved.</span></footer>
+<script>
+(function () {
+  "use strict";
+  var P = document.querySelector(".phone"), T = document.querySelector(".team"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var COL = { milk: "Milk", tomato: "Tomato", fern: "Fern", plum: "Plum" }, USE = { desk: "My desk", bed: "Bedside", gift: "A gift" };
+  var STEPS = ["Comment", "Colour", "Use", "City", "Order"], PRICE = 2900, SHIP = 120;
+  var FUN = [["Commented", 412], ["Opened the DM", 301], ["Picked a colour", 246], ["Gave a city", 131], ["Ordered", 96]];   // sample numbers
+  var S, tab = "one", wait = [], done = [0, 0, 0, 0, 0];
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function rs(n) { return "₹" + n.toLocaleString("en-IN"); }
+  function fresh() { wait.forEach(clearTimeout); wait = []; S = { at: "reel", log: [], o: {}, busy: false, tries: 0 }; reel(); team(); }
+
+  function reel(hint) {
+    P.innerHTML = '<div class="reel"><video src="/dimple/img/reel.mp4" poster="/dimple/img/reel.jpg" muted loop playsinline ' + (calm ? "" : "autoplay") + ' aria-label="A small lamp getting brighter each time its top is pressed"></video><p class="say">Press it. It glows.</p><p class="cap"><b>dimple.light</b>Comment GLOW and I’ll send you the colours.</p><p class="hint" role="status">' + (hint || "") + '</p><form class="bar"><input type="text" name="t" value="GLOW" maxlength="60" autocomplete="off" aria-label="Your comment"><button>Comment</button></form></div>';
+    var v = P.querySelector("video"); if (!calm) { var p = v.play(); if (p) p.catch(function () {}); }
+  }
+  function say(t, who, pic) { S.log.push({ t: t, who: who, pic: pic }); }
+  // the brand answers a moment later, like a person would see it
+  function reply(list, then) {
+    S.busy = true; chat(); var i = 0;
+    (function go() { wait.push(setTimeout(function () { var x = list[i++]; say(x[0], x[1] || "", x[2]); if (i < list.length) { chat(); go(); } else { S.busy = false; if (then) S.at = then; chat(); team(); } }, calm ? 60 : 520)); })();
+  }
+  function choices() {
+    if (S.busy) return "";
+    var b = function (k, v) { return '<button type="button" data-a="' + k + '">' + v + "</button>"; };
+    if (S.at === "colour") return '<div class="ask cols">' + Object.keys(COL).map(function (k) { return b(k, '<img src="/dimple/img/' + k + '.jpg" alt="" width="400" height="400">' + COL[k]); }).join("") + "</div>";
+    if (S.at === "use") return '<div class="ask">' + Object.keys(USE).map(function (k) { return b(k, USE[k]); }).join("") + "</div>";
+    if (S.at === "city") return "";
+    if (S.at === "sum") return '<div class="ask">' + b("yes", "Yes, order it") + b("change", "Change colour") + "</div>";
+    if (S.at === "done" || S.at === "person") return '<div class="ask">' + b("again", "Start again") + "</div>";
+    return "";
+  }
+  function chat() {
+    var fresh_ = !P.querySelector(".chat"), had = fresh_ ? 0 : P.querySelectorAll(".m").length, val = (P.querySelector(".chat [name=t]") || {}).value || "", act = document.activeElement, foc = act && P.contains(act) ? (act.name === "t" ? "[name=t]" : ".log") : "";
+    P.innerHTML = '<div class="chat"><header><img src="/dimple/img/milk.jpg" alt=""><p><b>dimple.light</b><span>' + (S.at === "person" ? "A person is joining" : "Saved replies, a person if you need one") + '</span></p></header><div class="log" role="log" tabindex="-1">' + S.log.map(function (m, i) { return '<div class="m ' + (m.who || "") + (m.pic ? " pic" : "") + (i >= had ? " new" : "") + '">' + (m.pic ? '<img src="/dimple/img/' + m.pic + '.jpg" alt="Dimple in ' + COL[m.pic] + '" width="400" height="400"><span>' + esc(m.t) + "</span>" : esc(m.t)) + "</div>"; }).join("") + "</div>" + choices() + '<form class="bar"><input type="text" name="t" maxlength="60" autocomplete="off" placeholder="' + (S.at === "city" ? "Your city" : "Message") + '" aria-label="' + (S.at === "city" ? "Your city" : "Message") + '"><button>Send</button></form></div>';
+    var l = P.querySelector(".log"), i = P.querySelector("[name=t]"); l.scrollTop = l.scrollHeight; i.value = val; if (foc) P.querySelector(foc).focus({ preventScroll: true });
+  }
+  function hand(why) { S.why = why; S.stop = S.at; reply([["No problem. I’m passing this to a person. They’ll see everything you’ve told me, so you won’t have to repeat it.", ""]], "person"); }
+  function sum() { S.at = "sum"; reply([["Dimple in " + COL[S.o.colour] + (S.o.use === "gift" ? ", gift wrapped" : "") + ".\nLamp " + rs(PRICE) + "\nDelivery to " + S.o.city + " " + rs(SHIP) + "\nTotal " + rs(PRICE + SHIP) + "\n\nShall I place the order?", "", S.o.colour]], "sum"); }
+  function pick(k) {
+    if (S.busy) return;
+    if (k === "again") return fresh();
+    if (S.at === "colour" && COL[k]) { say(COL[k], "me"); S.o.colour = k; S.tries = 0; if (S.o.city) return sum(); return reply([["Lovely choice. Where will it live?", ""]], "use"); }
+    if (S.at === "use" && USE[k]) { say(USE[k], "me"); S.o.use = k; S.tries = 0; return reply([[k === "gift" ? "I’ll wrap it and leave the price out of the box. Which city is it going to?" : k === "bed" ? "Good one. The lowest light is made for that. Which city is it going to?" : "It’s small enough to sit under a monitor. Which city is it going to?", ""]], "city"); }
+    if (S.at === "sum" && k === "yes") { say("Yes, order it", "me"); done = done.map(function (x) { return x + 1; }); return reply([["Done. It ships in 2 days, and I’ll message you when it leaves.", ""]], "done"); }
+    if (S.at === "sum" && k === "change") { say("Change colour", "me"); return reply([["Of course. Which one?", ""]], "colour"); }
+  }
+  function typed(t) {
+    if (S.busy || !t) return; var q = t.toLowerCase(), k;
+    if (/\b(person|human|someone|agent|help|call me)\b/.test(q)) { say(t, "me"); return hand("Asked for a person"); }
+    if (/\b(refund|broken|late|complain\w*|angry|wrong)\b/.test(q)) { say(t, "me"); return hand("Sounds like a problem, not a new order"); }
+    if (S.at === "person" || S.at === "done") { say(t, "me"); return reply([[S.at === "person" ? "Got it. I’ve added that for them." : "Thanks. I’ve added that to your order.", ""]], S.at); }
+    if (/price|cost|how much|₹|\brs\b/.test(q)) { say(t, "me"); return reply([["It’s " + rs(PRICE) + ", plus " + rs(SHIP) + " delivery anywhere in India.", ""]], S.at); }
+    if (/batter|charge|usb|how long|wireless/.test(q)) { say(t, "me"); return reply([["It charges by USB-C and runs about 12 hours on the lowest light.", ""]], S.at); }
+    if (S.at === "colour") { k = Object.keys(COL).filter(function (c) { return q.indexOf(c) > -1; })[0] || (/red|orange/.test(q) ? "tomato" : /green/.test(q) ? "fern" : /white|cream/.test(q) ? "milk" : /purple/.test(q) ? "plum" : ""); if (k) return pick(k); }
+    if (S.at === "use") { k = /gift|present|birthday/.test(q) ? "gift" : /bed|night|sleep/.test(q) ? "bed" : /desk|work|office|table/.test(q) ? "desk" : ""; if (k) return pick(k); }
+    if (S.at === "sum") { if (/^(y|yes|yep|yeah|ok|okay|sure|haan)\b/.test(q)) return pick("yes"); if (/colou?r|change/.test(q)) return pick("change"); }
+    if (S.at === "city" && /^[\p{L}\p{M} .'-]{3,40}$/u.test(t)) { say(t, "me"); S.o.city = t.replace(/^\p{L}/u, function (c) { return c.toUpperCase(); }); S.tries = 0; return sum(); }
+    say(t, "me"); if (++S.tries > 1) return hand("Two messages the saved replies didn’t understand");
+    reply([["Sorry, I didn’t get that. " + (S.at === "city" ? "Which city should it go to?" : "Tap one of the buttons, or type “person” to talk to someone."), ""]], S.at);
+  }
+
+  function team() {
+    var n = { reel: 0, colour: 1, use: 2, city: 3, sum: 4, done: 5 }[S.at === "person" ? S.stop : S.at], o = S.o, row = function (a, b) { return "<dt>" + a + "</dt><dd" + (b ? "" : ' class="no"') + ">" + (b ? esc(b) : "Not yet") + "</dd>"; }, h;
+    h = '<div class="head"><h1>' + (tab === "all" ? "Nearly half stop at the city" : S.at === "reel" ? "From comment to order" : S.at === "done" ? "Order ready to pack" : S.at === "person" ? "This one needs you" : "Order filling itself in") + '</h1><div class="seg"><button type="button" data-tab="one" aria-pressed="' + (tab === "one") + '">This chat</button><button type="button" data-tab="all" aria-pressed="' + (tab === "all") + '">All chats</button></div></div>';
+    if (tab === "one") {
+      h += '<p class="lead">' + (S.at === "reel" ? "Comment on the reel and answer the messages. This side shows what the team would see." : "The customer taps. Nobody has to copy anything out of the chat.") + '</p><ol class="steps">' + STEPS.map(function (s, i) { return '<li class="' + (i < n ? "on" : "") + '">' + s + "</li>"; }).join("") + "</ol>";
+      h += '<div class="order"><h2>' + (S.at === "done" ? "Ready to pack" : "The order so far") + "</h2><dl>" + row("Colour", COL[o.colour]) + row("For", USE[o.use]) + row("City", o.city) + row("Total", o.city && rs(PRICE + SHIP)) + "</dl></div>";
+      var x = S.at === "person" ? [S.why, "Everything above is already filled in. Reply within the hour."] : S.at === "done" ? [o.use === "gift" ? "Wrap it, no price in the box" : "Print the label", "Ships in 2 days."] : S.at === "sum" ? ["Waiting for a yes", "No reply by tomorrow? Send one reminder, then stop."] : null;
+      if (x) h += '<div class="next' + (S.at === "person" ? " warn" : "") + '"><b>' + esc(x[0]) + "</b>" + x[1] + "</div>";
+    } else {
+      var F = FUN.map(function (f, i) { return [f[0], f[1] + done[i]]; }), top = F[0][1];
+      h += '<p class="lead">One reel, one week. Sample numbers, plus any order you place here.</p><ol class="fun">' + F.map(function (f, i) { var lost = i ? Math.round((1 - f[1] / F[i - 1][1]) * 100) : 0; return '<li class="' + (i === 3 ? "hot" : "") + '"><span>' + f[0] + '</span><i style="--w:' + (f[1] / top).toFixed(3) + '">' + f[1] + "</i><small>" + (i ? lost + "% stopped" : "") + "</small></li>"; }).join("") + '</ol><div class="next"><b>Try next: say the delivery price first</b>People may leave because they think the city changes the price. It doesn’t. Say “₹120 anywhere in India” before asking.</div>';
+    }
+    T.innerHTML = h;
+  }
+  P.addEventListener("submit", function (e) {
+    e.preventDefault(); var f = e.target.elements.t, t = f.value.trim(); if (!t || S.busy) return;
+    if (S.at === "reel") { if (!/\bglow\b/i.test(t)) return reel("Nice comment. Only GLOW gets the message."); say("You commented “" + t + "”", "sys"); S.at = "hello"; return reply([["Hi! Thanks for the comment. This is Dimple, a little lamp you press to dim.", ""], ["Four colours. Which one is yours?", ""]], "colour"); }
+    f.value = ""; typed(t);
+  });
+  P.addEventListener("click", function (e) { var b = e.target.closest("[data-a]"); if (b) pick(b.dataset.a); });
+  T.addEventListener("click", function (e) { var b = e.target.closest("[data-tab]"); if (b) { tab = b.dataset.tab; team(); T.querySelector('[data-tab="' + tab + '"]').focus({ preventScroll: true }); } });
+  document.querySelector("[data-reset]").onclick = function () { tab = "one"; done = [0, 0, 0, 0, 0]; fresh(); };
+  fresh();
+})();
+</script>
+</body>
+</html>
